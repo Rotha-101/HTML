@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Code Search</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: rgba(30, 41, 59, 0.7);
+            --surface-hover: rgba(51, 65, 85, 0.8);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --border-glow: rgba(99, 102, 241, 0.5);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            
+            --cat-a: #10b981;
+            --cat-b: #3b82f6;
+            --cat-c: #8b5cf6;
+            --cat-d: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+            overflow-x: hidden;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 5px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+            animation: fadeInDown 0.8s ease-out 0.1s both;
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #4f46e5;
+            box-shadow: 0 4px 12px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: none;
+        }
+        
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .btn-warning:hover {
+            background: #f59e0b;
+            color: white;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            border-radius: 6px;
+            gap: 4px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        /* Filters Bar */
+        .filters-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface-color);
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .filter-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .filter-select:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .filter-select option {
+            background: var(--bg-color);
+        }
+        
+        .result-count {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 4px 10px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        /* Search Box */
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 24px;
+            pointer-events: none;
+            transition: color 0.3s;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px 20px 20px 60px;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow), 0 4px 30px rgba(0, 0, 0, 0.2);
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .search-input:focus + .search-icon {
+            color: var(--accent);
+        }
+
+        /* Results Area */
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .result-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            background: var(--surface-hover);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .card-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .code-badge {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--text-main);
+            letter-spacing: 1px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .description {
+            font-size: 1.15rem;
+            font-weight: 500;
+        }
+
+        .category {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cat-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .card-right {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            max-width: 250px;
+        }
+
+        .branch-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+        }
+
+        mark {
+            background: rgba(99, 102, 241, 0.4);
+            color: #fff;
+            padding: 0 2px;
+            border-radius: 3px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            background: var(--surface-color);
+            border-radius: 12px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .no-results i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal h2 {
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: var(--text-main);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-select option {
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--accent);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 35px;
+        }
+
+        /* Category Colors */
+        .c-a { color: var(--cat-a); }
+        .bg-a { background-color: var(--cat-a); }
+        .c-b { color: var(--cat-b); }
+        .bg-b { background-color: var(--cat-b); }
+        .c-c { color: var(--cat-c); }
+        .bg-c { background-color: var(--cat-c); }
+        .c-d { color: var(--cat-d); }
+        .bg-d { background-color: var(--cat-d); }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .result-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .card-right {
+                justify-content: flex-start;
+                max-width: 100%;
+                padding-left: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Account Code Search</h1>
+            <p class="subtitle">Quickly find Ream Biz Lounge codes and descriptions</p>
+            <div class="header-actions" style="flex-wrap: wrap; gap: 10px;">
+                <button class="btn btn-secondary btn-small" onclick="exportCSV()" title="Export to CSV"><i class="ti ti-file-spreadsheet"></i> CSV</button>
+                <button class="btn btn-secondary btn-small" onclick="exportJSON()" title="Export to JSON Backup"><i class="ti ti-file-code"></i> JSON</button>
+                <button class="btn btn-secondary btn-small" onclick="document.getElementById('importFile').click()" title="Import JSON Backup"><i class="ti ti-upload"></i> Import</button>
+                <button class="btn btn-secondary btn-small" onclick="resetData()" title="Reset to Default Codes"><i class="ti ti-refresh"></i> Reset</button>
+                <button class="btn" onclick="openModal()"><i class="ti ti-plus"></i> Add New Code</button>
+            </div>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importJSON(event)">
+        </header>
+
+        <div class="search-wrapper">
+            <input type="text" class="search-input" id="searchInput" placeholder="Type a keyword (e.g. repair, 610, vehicle)..." autocomplete="off" autofocus>
+            <i class="ti ti-search search-icon"></i>
+        </div>
+
+        <div class="filters-bar">
+            <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+                <div class="filter-group">
+                    <span class="filter-label"><i class="ti ti-filter"></i> Category:</span>
+                    <select id="filterCategory" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">All</option>
+                        <option value="A">A - Cost of Service</option>
+                        <option value="B">B - Administration</option>
+                        <option value="C">C - Staff</option>
+                        <option value="D">D - Fixed Asset Acquisition</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label"><i class="ti ti-building"></i> Branch:</span>
+                    <select id="filterBranch" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">All</option>
+                        <option value="600MWh">600MWh</option>
+                        <option value="400MWh">400MWh</option>
+                        <option value="HQ">HQ</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label"><i class="ti ti-sort-ascending"></i> Sort:</span>
+                    <select id="sortOption" class="filter-select" onchange="applyFilters()">
+                        <option value="CODE_ASC">Code (A-Z)</option>
+                        <option value="CODE_DESC">Code (Z-A)</option>
+                        <option value="DESC_ASC">Description (A-Z)</option>
+                        <option value="CAT_ASC">Category (A-D)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="result-count" id="resultCount">0 codes</div>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <!-- Results injected here -->
+        </div>
+    </div>
+
+    <!-- Add Code Modal -->
+    <div class="modal-overlay" id="addModal" onclick="handleOverlayClick(event)">
+        <div class="modal">
+            <button class="close-btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+            <h2 id="modalTitle">Add New Code</h2>
+            
+            <form id="addCodeForm" onsubmit="handleAddSubmit(event)">
+                <div class="form-group">
+                    <label for="codeNum">Account Code</label>
+                    <input type="text" id="codeNum" class="form-input" placeholder="e.g. 540000" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="codeDesc">Description</label>
+                    <input type="text" id="codeDesc" class="form-input" placeholder="e.g. Cleaning Services" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="codeCat">Category</label>
+                    <select id="codeCat" class="form-select" required>
+                        <option value="A">Cat A - Cost of Service</option>
+                        <option value="B">Cat B - Administration</option>
+                        <option value="C">Cat C - Staff</option>
+                        <option value="D">Cat D - Fixed Asset Acquisition</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Branches</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="400MWh" class="branch-checkbox"> 400MWh
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="600MWh" class="branch-checkbox" checked> 600MWh
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="HQ" class="branch-checkbox" checked> HQ
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn"><i class="ti ti-device-floppy"></i> Save Code</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_DATA = [
+            { cat: 'A', code: '530000', desc: 'Cost of Service', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'A', code: '533000', desc: 'Marterial', branches: ['600MWh', '400MWh'] },
+            { cat: 'A', code: '534000', desc: 'Machinery Rental', branches: ['600MWh', '400MWh'] },
+            { cat: 'A', code: '535000', desc: 'Diesel & Fuel Oil', branches: ['600MWh', '400MWh'] },
+            { cat: 'A', code: '536000', desc: 'Tools & Equipment', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'A', code: '537000', desc: 'Other Services', branches: ['600MWh', '400MWh'] },
+            { cat: 'B', code: '610000', desc: 'Administration Expense', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'B', code: '610400', desc: 'Repair & Maintenance', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'B', code: '610500', desc: 'Telephone, Internet & Fax', branches: ['600MWh', '400MWh'] },
+            { cat: 'B', code: '610600', desc: 'Printing & Stationery', branches: ['600MWh', '400MWh'] },
+            { cat: 'B', code: '610700', desc: 'Security Service Expense', branches: ['400MWh'] },
+            { cat: 'B', code: '610800', desc: 'Entertainment & Gift', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'B', code: '610900', desc: 'Gasoline Expense', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'B', code: '611000', desc: 'Traveling & Accommodation', branches: ['600MWh', '400MWh'] },
+            { cat: 'B', code: '611100', desc: 'Transportation & Delivery', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'B', code: '611200', desc: 'Insurance Expense', branches: ['HQ'] },
+            { cat: 'B', code: '611400', desc: 'General Expense', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'C', code: '620000', desc: 'Staff Related Cost', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'C', code: '620300', desc: 'Staff Mission', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'C', code: '620400', desc: 'Staff Other Benefit', branches: ['HQ'] },
+            { cat: 'D', code: '163000', desc: 'IT Hardware & Software', branches: ['600MWh', '400MWh'] },
+            { cat: 'D', code: '164000', desc: 'Office Equipment & Furniture', branches: ['HQ'] },
+            { cat: 'D', code: '165000', desc: 'Motor Vehicle', branches: ['600MWh', 'HQ', '400MWh'] },
+            { cat: 'D', code: '168000', desc: 'Machinery & Other', branches: ['600MWh', '400MWh'] }
+        ];
+
+        const CATEGORY_NAMES = {
+            'A': 'Cost of Service',
+            'B': 'Administration',
+            'C': 'Staff',
+            'D': 'Fixed Asset Acquisition'
+        };
+
+        let DATA = [];
+
+        let currentEditCode = null;
+
+        function initData() {
+            const savedData = localStorage.getItem('rbl_search_data');
+            if (savedData) {
+                try {
+                    DATA = JSON.parse(savedData);
+                } catch (e) {
+                    DATA = [...DEFAULT_DATA];
+                }
+            } else {
+                DATA = [...DEFAULT_DATA];
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('rbl_search_data', JSON.stringify(DATA));
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const addModal = document.getElementById('addModal');
+        const addCodeForm = document.getElementById('addCodeForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const resultCountEl = document.getElementById('resultCount');
+
+        function highlightText(text, query) {
+            if (!query) return text;
+            const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')})`, 'gi');
+            return text.replace(regex, '<mark>$1</mark>');
+        }
+
+        function applyFilters() {
+            renderResults(searchInput.value);
+        }
+
+        function renderResults(query = '') {
+            const lowerQuery = query.toLowerCase().trim();
+            const catFilter = document.getElementById('filterCategory').value;
+            const branchFilter = document.getElementById('filterBranch').value;
+            const sortOption = document.getElementById('sortOption').value;
+            
+            let filteredData = DATA.filter(item => {
+                const matchesQuery = !lowerQuery || 
+                       item.code.toLowerCase().includes(lowerQuery) || 
+                       item.desc.toLowerCase().includes(lowerQuery) ||
+                       CATEGORY_NAMES[item.cat].toLowerCase().includes(lowerQuery);
+                
+                const matchesCat = catFilter === 'ALL' || item.cat === catFilter;
+                const matchesBranch = branchFilter === 'ALL' || item.branches.includes(branchFilter);
+                
+                return matchesQuery && matchesCat && matchesBranch;
+            });
+
+            // Sorting
+            filteredData.sort((a, b) => {
+                if (sortOption === 'CODE_ASC') return a.code.localeCompare(b.code);
+                if (sortOption === 'CODE_DESC') return b.code.localeCompare(a.code);
+                if (sortOption === 'DESC_ASC') return a.desc.localeCompare(b.desc);
+                if (sortOption === 'CAT_ASC') return a.cat.localeCompare(b.cat) || a.code.localeCompare(b.code);
+                return 0;
+            });
+
+            resultCountEl.textContent = `${filteredData.length} code${filteredData.length !== 1 ? 's' : ''}`;
+
+            if (filteredData.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        <i class="ti ti-search-off"></i>
+                        <p>No account codes found</p>
+                        <p style="font-size: 0.9rem; margin-top: 5px; opacity: 0.7;">Adjust your search or filters</p>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsContainer.innerHTML = filteredData.map((item, index) => `
+                <div class="result-card" style="animation: fadeInUp 0.4s ease-out ${Math.min(index * 0.05, 0.5)}s both;" title="Click anywhere to copy code" onclick="copyToClipboard('${item.code}')">
+                    <div class="card-left">
+                        <div class="code-badge">
+                            ${highlightText(item.code, lowerQuery)}
+                        </div>
+                        <div class="details">
+                            <div class="description">${highlightText(item.desc, lowerQuery)}</div>
+                            <div class="category c-${item.cat.toLowerCase()}">
+                                <div class="cat-indicator bg-${item.cat.toLowerCase()}"></div>
+                                Cat ${item.cat} • ${highlightText(CATEGORY_NAMES[item.cat], lowerQuery)}
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn btn-secondary btn-small btn-warning" onclick="openEditModal('${item.code}', event)" title="Edit Code">
+                                    <i class="ti ti-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-secondary btn-small btn-danger" onclick="deleteCode('${item.code}', event)" title="Remove Code">
+                                    <i class="ti ti-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-right">
+                        ${item.branches.map(b => `<span class="branch-tag">${b}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalPlaceholder = searchInput.placeholder;
+                searchInput.value = '';
+                searchInput.placeholder = `Copied code ${text} to clipboard!`;
+                applyFilters();
+                setTimeout(() => { searchInput.placeholder = "Type a keyword (e.g. repair, 610, vehicle)..."; }, 2500);
+            });
+        }
+
+        function openModal() {
+            currentEditCode = null;
+            modalTitle.textContent = "Add New Code";
+            addCodeForm.reset();
+            document.getElementById('codeNum').disabled = false;
+            addModal.classList.add('active');
+            document.getElementById('codeNum').focus();
+        }
+
+        function openEditModal(code, event) {
+            event.stopPropagation(); // Prevent card click (copy code)
+            currentEditCode = code;
+            const item = DATA.find(d => d.code === code);
+            if (!item) return;
+
+            modalTitle.textContent = "Edit Code";
+            document.getElementById('codeNum').value = item.code;
+            document.getElementById('codeNum').disabled = true; // Prevent changing code ID
+            document.getElementById('codeDesc').value = item.desc;
+            document.getElementById('codeCat').value = item.cat;
+            
+            document.querySelectorAll('.branch-checkbox').forEach(cb => {
+                cb.checked = item.branches.includes(cb.value);
+            });
+
+            addModal.classList.add('active');
+            document.getElementById('codeDesc').focus();
+        }
+
+        function deleteCode(code, event) {
+            event.stopPropagation();
+            if (confirm(`Are you sure you want to remove account code ${code}?`)) {
+                DATA = DATA.filter(d => d.code !== code);
+                saveData();
+                applyFilters();
+            }
+        }
+
+        function exportCSV() {
+            if (DATA.length === 0) {
+                alert("No data to export.");
+                return;
+            }
+            const headers = ['Category', 'Code', 'Description', 'Branches'];
+            const rows = DATA.map(item => [
+                item.cat,
+                item.code,
+                `"${item.desc.replace(/"/g, '""')}"`,
+                `"${item.branches.join(', ')}"`
+            ]);
+            
+            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'account_codes_export.csv';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportJSON() {
+            if (DATA.length === 0) {
+                alert("No data to export.");
+                return;
+            }
+            const jsonContent = JSON.stringify(DATA, null, 2);
+            const blob = new Blob([jsonContent], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'account_codes_backup.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        if (confirm("Replace all existing codes with imported data?")) {
+                            DATA = importedData;
+                            saveData();
+                            applyFilters();
+                            alert("Import successful!");
+                        }
+                    } else {
+                        alert("Invalid JSON format. Expected an array of account codes.");
+                    }
+                } catch (err) {
+                    alert("Error parsing JSON file. Please ensure it is a valid backup.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; // Reset input
+        }
+
+        function resetData() {
+            if (confirm("Are you sure you want to restore the default account codes? All custom codes will be lost.")) {
+                DATA = [...DEFAULT_DATA];
+                saveData();
+                applyFilters();
+            }
+        }
+
+        function closeModal() {
+            addModal.classList.remove('active');
+            addCodeForm.reset();
+        }
+
+        function handleOverlayClick(e) {
+            if (e.target === addModal) {
+                closeModal();
+            }
+        }
+
+        function handleAddSubmit(e) {
+            e.preventDefault();
+            
+            const code = currentEditCode || document.getElementById('codeNum').value.trim();
+            const desc = document.getElementById('codeDesc').value.trim();
+            const cat = document.getElementById('codeCat').value;
+            
+            const checkboxes = document.querySelectorAll('.branch-checkbox:checked');
+            const branches = Array.from(checkboxes).map(cb => cb.value);
+
+            if (branches.length === 0) {
+                alert("Please select at least one branch.");
+                return;
+            }
+
+            if (currentEditCode) {
+                // Update existing
+                const index = DATA.findIndex(item => item.code === currentEditCode);
+                if (index >= 0) {
+                    DATA[index] = { cat, code, desc, branches };
+                }
+            } else {
+                // Check if code already exists
+                const existingIndex = DATA.findIndex(item => item.code === code);
+                
+                if (existingIndex >= 0) {
+                    if(confirm(`Code ${code} already exists. Do you want to update it?`)) {
+                        DATA[existingIndex] = { cat, code, desc, branches };
+                    } else {
+                        return;
+                    }
+                } else {
+                    // Add to beginning of array
+                    DATA.unshift({ cat, code, desc, branches });
+                }
+            }
+
+            saveData();
+            closeModal();
+            
+            // Show feedback and render
+            searchInput.value = code;
+            applyFilters();
+            searchInput.placeholder = currentEditCode ? `Successfully updated ${code}!` : `Successfully added ${code}!`;
+            setTimeout(() => { searchInput.placeholder = "Type a keyword (e.g. repair, 610, vehicle)..."; }, 3000);
+        }
+
+        searchInput.addEventListener('input', applyFilters);
+
+        // Initialize application
+        initData();
+        applyFilters();
+    </script>
+</body>
+</html>
